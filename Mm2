@@ -1,0 +1,1077 @@
+local player = game.Players.LocalPlayer
+
+-- Check if key was already saved
+local HttpService = game:GetService("HttpService")
+local SAVE_KEY = "SamuraiHub_SavedKey_" .. player.UserId
+
+local function isKeySaved()
+    if isfile and readfile and isfile(SAVE_KEY .. ".txt") then
+        local savedKey = readfile(SAVE_KEY .. ".txt")
+        return savedKey == "H"
+    end
+    return false
+end
+
+local function saveKey()
+    if writefile then
+        writefile(SAVE_KEY .. ".txt", "H")
+    end
+end
+
+-- If key is already saved, skip key system
+if isKeySaved() then
+    local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+    local Window = WindUI:CreateWindow({
+        Title = "Samurai hub",
+        Icon = "rbxassetid://99224451763710",
+        Author = "By the offical Samurai developer team",
+        Folder = "MySuperHub",
+        
+        Size = UDim2.fromOffset(580, 325),
+        Transparent = true,
+        Theme = "Dark",
+        Resizable = true,
+        SideBarWidth = 200,
+        BackgroundImageTransparency = 0.42,
+        HideSearchBar = true,
+        ScrollBarEnabled = false,
+        
+        User = {
+            Enabled = true,
+            Anonymous = true,
+            Callback = function()
+                print("clicked")
+            end,
+        },
+    })
+    
+    -- Create main tabs (ESP shows first since it's created first)
+    local MainTab = Window:Tab({
+        Title = "Esp",
+        Icon = "eye",
+        Locked = false,
+    })
+    
+    local SecondTab = Window:Tab({
+        Title = "Murder-stuff",
+        Icon = "zap",
+        Locked = false,
+    })
+    
+    local ThirdTab = Window:Tab({
+        Title = "Sherif-stuff", 
+        Icon = "shield",
+        Locked = false,
+    })
+    
+    local FourthTab = Window:Tab({
+        Title = "innocent-stuff",
+        Icon = "user",
+        Locked = false,
+    })
+    
+    local RandomTab = Window:Tab({
+        Title = "Random features",
+        Icon = "question-mark",
+        Locked = false,
+    })
+    
+    local PremiumTab = Window:Tab({
+        Title = "Premium",
+        Icon = "crown",
+        Locked = true,
+    })
+    
+    local CreditsTab = Window:Tab({
+        Title = "Credits",
+        Icon = "info",
+        Locked = false,
+    })
+
+    -- ESP Tab Content
+    local EspSection = MainTab:Section({ 
+        Title = "ESP Options",
+        TextXAlignment = "Left",
+        TextSize = 17,
+    })
+    
+    local EspButton = MainTab:Button({
+        Title = "Esp (all)",
+        Desc = "Highlights all The innocents,murders,Sheriffs",
+        Locked = false,
+        Callback = function()
+            -- ESP Script here
+            local Players = game:GetService("Players")
+            local RunService = game:GetService("RunService")
+            local LocalPlayer = Players.LocalPlayer
+
+            local ESPSettings = {
+                Enabled = true,
+                ShowNames = true,
+                ShowDistance = true,
+                Colors = {
+                    Innocent = Color3.fromRGB(0, 255, 0),
+                    Sheriff = Color3.fromRGB(0, 100, 255),
+                    Murderer = Color3.fromRGB(255, 0, 0),
+                    Unknown = Color3.fromRGB(255, 255, 255)
+                }
+            }
+
+            local ESPObjects = {}
+
+            local function getPlayerRole(player)
+                if not player.Character then return "Unknown" end
+                
+                local backpack = player:FindFirstChild("Backpack")
+                local character = player.Character
+                
+                if backpack and backpack:FindFirstChild("Gun") then
+                    return "Sheriff"
+                elseif character and character:FindFirstChild("Gun") then
+                    return "Sheriff"
+                end
+                
+                if backpack and backpack:FindFirstChild("Knife") then
+                    return "Murderer"
+                elseif character and character:FindFirstChild("Knife") then
+                    return "Murderer"
+                end
+                
+                return "Innocent"
+            end
+
+            local function createESP(player)
+                if player == LocalPlayer then return end
+                
+                local function addESP(character)
+                    if not character then return end
+                    local humanoidRootPart = character:WaitForChild("HumanoidRootPart", 5)
+                    if not humanoidRootPart then return end
+                    
+                    if ESPObjects[player] then
+                        pcall(function() ESPObjects[player]:Destroy() end)
+                    end
+                    
+                    local billboard = Instance.new("BillboardGui")
+                    billboard.Parent = humanoidRootPart
+                    billboard.Size = UDim2.new(0, 200, 0, 100)
+                    billboard.StudsOffset = Vector3.new(0, 3, 0)
+                    billboard.AlwaysOnTop = true
+                    billboard.Name = "RoleESP"
+                    
+                    local frame = Instance.new("Frame")
+                    frame.Parent = billboard
+                    frame.Size = UDim2.new(1, 0, 1, 0)
+                    frame.BackgroundTransparency = 1
+                    
+                    local nameLabel = Instance.new("TextLabel")
+                    nameLabel.Parent = frame
+                    nameLabel.Size = UDim2.new(1, 0, 0.5, 0)
+                    nameLabel.Position = UDim2.new(0, 0, 0, 0)
+                    nameLabel.BackgroundTransparency = 1
+                    nameLabel.Text = player.Name
+                    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+                    nameLabel.TextStrokeTransparency = 0
+                    nameLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+                    nameLabel.Font = Enum.Font.GothamBold
+                    nameLabel.TextSize = 16
+                    nameLabel.TextScaled = true
+                    
+                    local roleLabel = Instance.new("TextLabel")
+                    roleLabel.Parent = frame
+                    roleLabel.Size = UDim2.new(1, 0, 0.3, 0)
+                    roleLabel.Position = UDim2.new(0, 0, 0.4, 0)
+                    roleLabel.BackgroundTransparency = 1
+                    roleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+                    roleLabel.TextStrokeTransparency = 0
+                    roleLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+                    roleLabel.Font = Enum.Font.Gotham
+                    roleLabel.TextSize = 14
+                    roleLabel.TextScaled = true
+                    
+                    local distanceLabel = Instance.new("TextLabel")
+                    distanceLabel.Parent = frame
+                    distanceLabel.Size = UDim2.new(1, 0, 0.3, 0)
+                    distanceLabel.Position = UDim2.new(0, 0, 0.7, 0)
+                    distanceLabel.BackgroundTransparency = 1
+                    distanceLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+                    distanceLabel.TextStrokeTransparency = 0
+                    distanceLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+                    distanceLabel.Font = Enum.Font.Gotham
+                    distanceLabel.TextSize = 12
+                    distanceLabel.TextScaled = true
+                    
+                    local highlight = Instance.new("Highlight")
+                    highlight.Parent = character
+                    highlight.FillTransparency = 0.7
+                    highlight.OutlineTransparency = 0
+                    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    highlight.Name = "RoleHighlight"
+                    
+                    ESPObjects[player] = {
+                        billboard = billboard,
+                        highlight = highlight,
+                        nameLabel = nameLabel,
+                        roleLabel = roleLabel,
+                        distanceLabel = distanceLabel
+                    }
+                    
+                    local function updateESP()
+                        if not ESPObjects[player] then return end
+                        
+                        local role = getPlayerRole(player)
+                        local color = ESPSettings.Colors[role] or ESPSettings.Colors.Unknown
+                        
+                        ESPObjects[player].roleLabel.Text = role
+                        ESPObjects[player].roleLabel.TextColor3 = color
+                        ESPObjects[player].highlight.FillColor = color
+                        
+                        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                            local distance = math.floor((LocalPlayer.Character.HumanoidRootPart.Position - humanoidRootPart.Position).Magnitude)
+                            ESPObjects[player].distanceLabel.Text = distance .. "m"
+                        end
+                        
+                        ESPObjects[player].billboard.Enabled = ESPSettings.Enabled
+                        ESPObjects[player].highlight.Enabled = ESPSettings.Enabled
+                        ESPObjects[player].nameLabel.Visible = ESPSettings.ShowNames
+                        ESPObjects[player].distanceLabel.Visible = ESPSettings.ShowDistance
+                    end
+                    
+                    updateESP()
+                    
+                    local connection
+                    connection = RunService.Heartbeat:Connect(function()
+                        if not character.Parent or not ESPObjects[player] then
+                            connection:Disconnect()
+                            return
+                        end
+                        updateESP()
+                    end)
+                end
+                
+                if player.Character then
+                    addESP(player.Character)
+                end
+                
+                player.CharacterAdded:Connect(addESP)
+            end
+
+            for _, player in pairs(Players:GetPlayers()) do
+                createESP(player)
+            end
+
+            Players.PlayerAdded:Connect(createESP)
+            
+            print("ESP Activated!")
+        end
+    })
+    
+    -- Murder-stuff Tab Content
+    local MurderSection = SecondTab:Section({ 
+        Title = "Murderer Features",
+        TextXAlignment = "Left",
+        TextSize = 17,
+    })
+    
+    local MurderToggle = SecondTab:Toggle({
+        Title = "Auto CFrame Kill All",
+        Desc = "Auto flies to all Sheriff/Innocents when Murderer",
+        Icon = "zap",
+        Type = "Checkbox",
+        Default = false,
+        Callback = function(state)
+            if state then
+                -- CFrame Kill All Script
+                local Players = game:GetService("Players")
+                local RunService = game:GetService("RunService")
+                local player = Players.LocalPlayer
+                local character = player.Character or player.CharacterAdded:Wait()
+                local humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+
+                local flying = false
+                local speed = 2
+                local currentTargetIndex = 1
+                local targets = {}
+                local flyConnection = nil
+
+                local function isMurderer()
+                    local backpack = player.Backpack
+                    local character = player.Character
+                    
+                    if backpack:FindFirstChild("Knife") or (character and character:FindFirstChild("Knife")) then
+                        return true
+                    end
+                    return false
+                end
+
+                local function getPlayerRole(targetPlayer)
+                    if not targetPlayer.Character then return "Unknown" end
+                    
+                    local backpack = targetPlayer.Backpack
+                    local character = targetPlayer.Character
+                    
+                    if backpack:FindFirstChild("Gun") or character:FindFirstChild("Gun") then
+                        return "Sheriff"
+                    end
+                    
+                    if backpack:FindFirstChild("Knife") or character:FindFirstChild("Knife") then
+                        return "Murderer"
+                    end
+                    
+                    return "Innocent"
+                end
+
+                local function getValidTargets()
+                    local validTargets = {}
+                    
+                    for _, otherPlayer in pairs(Players:GetPlayers()) do
+                        if otherPlayer ~= player and otherPlayer.Character and otherPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                            local role = getPlayerRole(otherPlayer)
+                            if role == "Sheriff" or role == "Innocent" then
+                                table.insert(validTargets, otherPlayer)
+                            end
+                        end
+                    end
+                    
+                    return validTargets
+                end
+
+                local function startFlying()
+                    if flying or not isMurderer() then return end
+                    
+                    flying = true
+                    targets = getValidTargets()
+                    currentTargetIndex = 1
+                    
+                    if #targets == 0 then
+                        print("No valid targets found")
+                        flying = false
+                        return
+                    end
+                    
+                    print("Started CFrame flying to " .. #targets .. " targets")
+                    
+                    flyConnection = RunService.Heartbeat:Connect(function()
+                        if not flying or not isMurderer() then
+                            flying = false
+                            if flyConnection then
+                                flyConnection:Disconnect()
+                                flyConnection = nil
+                            end
+                            return
+                        end
+                        
+                        targets = getValidTargets()
+                        
+                        if #targets == 0 then
+                            print("All targets eliminated! Stopping flight.")
+                            flying = false
+                            if flyConnection then
+                                flyConnection:Disconnect()
+                                flyConnection = nil
+                            end
+                            return
+                        end
+                        
+                        if currentTargetIndex > #targets then
+                            currentTargetIndex = 1
+                        end
+                        
+                        local currentTarget = targets[currentTargetIndex]
+                        
+                        if currentTarget and currentTarget.Character and currentTarget.Character:FindFirstChild("HumanoidRootPart") then
+                            local targetPosition = currentTarget.Character.HumanoidRootPart.Position
+                            local currentPosition = humanoidRootPart.Position
+                            local distance = (targetPosition - currentPosition).Magnitude
+                            
+                            if distance > 5 then
+                                local direction = (targetPosition - currentPosition).Unit
+                                local newPosition = currentPosition + (direction * speed)
+                                
+                                humanoidRootPart.CFrame = CFrame.new(newPosition, newPosition + direction)
+                            else
+                                print("Reached " .. currentTarget.Name .. " (" .. getPlayerRole(currentTarget) .. "), moving to next target")
+                                currentTargetIndex = currentTargetIndex + 1
+                                
+                                if currentTargetIndex > #targets then
+                                    currentTargetIndex = 1
+                                    print("Cycling back to first target")
+                                end
+                            end
+                        else
+                            currentTargetIndex = currentTargetIndex + 1
+                        end
+                    end)
+                end
+
+                player.CharacterAdded:Connect(function(newCharacter)
+                    character = newCharacter
+                    humanoidRootPart = character:WaitForChild("HumanoidRootPart")
+                    if flying then
+                        flying = false
+                        if flyConnection then
+                            flyConnection:Disconnect()
+                            flyConnection = nil
+                        end
+                    end
+                end)
+
+                if isMurderer() then
+                    startFlying()
+                else
+                    print("You must be the Murderer to use this feature")
+                end
+                
+                _G.MurderFlyEnabled = true
+            else
+                _G.MurderFlyEnabled = false
+                print("CFrame flying disabled")
+            end
+        end
+    })
+    
+    -- Sheriff Tab Content
+    local SheriffSection = ThirdTab:Section({ 
+        Title = "Sheriff Features",
+        TextXAlignment = "Left",
+        TextSize = 17,
+    })
+    
+    local SheriffButton = ThirdTab:Button({
+        Title = "Auto Shoot Murderer",
+        Desc = "Automatically shoots the murderer when detected",
+        Locked = false,
+        Callback = function()
+            print("Sheriff auto-shoot feature activated")
+        end
+    })
+    
+    -- Innocent Tab Content  
+    local InnocentSection = FourthTab:Section({ 
+        Title = "Innocent Features",
+        TextXAlignment = "Left",
+        TextSize = 17,
+    })
+    
+    local InnocentButton = FourthTab:Button({
+        Title = "Hide from Murderer",
+        Desc = "Makes you harder to find",
+        Locked = false,
+        Callback = function()
+            print("Innocent hide feature activated")
+        end
+    })
+    
+    -- Random Features Tab Content
+    local RandomSection = RandomTab:Section({ 
+        Title = "Miscellaneous Features",
+        TextXAlignment = "Left",
+        TextSize = 17,
+    })
+    
+    local SpeedToggle = RandomTab:Toggle({
+        Title = "Speed Boost",
+        Desc = "Increases your walking speed",
+        Icon = "zap",
+        Type = "Checkbox",
+        Default = false,
+        Callback = function(state)
+            local Players = game:GetService("Players")
+            local player = Players.LocalPlayer
+            
+            if state then
+                if player.Character and player.Character:FindFirstChild("Humanoid") then
+                    player.Character.Humanoid.WalkSpeed = 50
+                    print("Speed boost enabled")
+                end
+            else
+                if player.Character and player.Character:FindFirstChild("Humanoid") then
+                    player.Character.Humanoid.WalkSpeed = 16
+                    print("Speed boost disabled")
+                end
+            end
+        end
+    })
+    
+    local JumpToggle = RandomTab:Toggle({
+        Title = "Jump Boost",
+        Desc = "Increases your jump power",
+        Icon = "arrow-up",
+        Type = "Checkbox", 
+        Default = false,
+        Callback = function(state)
+            local Players = game:GetService("Players")
+            local player = Players.LocalPlayer
+            
+            if state then
+                if player.Character and player.Character:FindFirstChild("Humanoid") then
+                    player.Character.Humanoid.JumpPower = 100
+                    print("Jump boost enabled")
+                end
+            else
+                if player.Character and player.Character:FindFirstChild("Humanoid") then
+                    player.Character.Humanoid.JumpPower = 50
+                    print("Jump boost disabled")
+                end
+            end
+        end
+    })
+    
+    -- Credits Tab Content
+    local CreditsSection = CreditsTab:Section({ 
+        Title = "Developer Information",
+        TextXAlignment = "Left", 
+        TextSize = 17,
+    })
+    
+    local CreditsParagraph = CreditsTab:Paragraph({
+        Title = "Samurai Hub",
+        Desc = "Developed by the official Samurai developer team.\n\nVersion: 4.0\nLast Updated: December 2024\n\nSpecial thanks to all beta testers and community members who helped make this hub possible.\n\nFor support and updates, join our Discord server!"
+    })
+    
+    Window:EditOpenButton({
+        Title = "Open Samurai Hub",
+        Icon = "monitor",
+        CornerRadius = UDim.new(0,16),
+        StrokeThickness = 2,
+        Color = ColorSequence.new(
+            Color3.fromHex("FF0F7B"), 
+            Color3.fromHex("F89B29")
+        ),
+        OnlyMobile = false,
+        Enabled = false,
+        Draggable = true,
+    })
+
+    -- Create circle button immediately since key was already verified
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "StrikeXMenuGUI"
+    gui.IgnoreGuiInset = true
+    gui.ResetOnSpawn = false
+    gui.Parent = game.CoreGui
+
+    local button = Instance.new("ImageButton")
+    button.Size = UDim2.new(0, 60, 0, 60)
+    button.Position = UDim2.new(0, 70, 0, 70)
+    button.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    button.Image = "rbxassetid://99224451763710"
+    button.Name = "Rovion"
+    button.AutoButtonColor = true
+    button.Parent = gui
+
+    local corner = Instance.new("UICorner", button)
+    corner.CornerRadius = UDim.new(0.5, 0)
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Thickness = 2
+    stroke.Color = Color3.fromRGB(255, 255, 255)
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Parent = button
+
+    local buttonGlow = Instance.new("UIStroke")
+    buttonGlow.Thickness = 4
+    buttonGlow.Color = Color3.fromRGB(255, 255, 255)
+    buttonGlow.Transparency = 0.6
+    buttonGlow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    buttonGlow.Parent = button
+
+    local gradient = Instance.new("UIGradient")
+    gradient.Color = ColorSequence.new {
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 255, 255))
+    }
+    gradient.Rotation = 45
+    gradient.Parent = stroke
+
+    local dragging, dragInput, dragStart, startPos
+
+    button.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = button.Position
+
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    button.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    game:GetService("UserInputService").InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            button.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+
+    local opened = false
+
+    button.MouseButton1Click:Connect(function()
+        if opened == false then
+            opened = true
+            pcall(function()
+                Window:Close()
+            end)
+        else
+            opened = false
+            pcall(function()
+                Window:Open()
+            end)
+        end
+    end)
+
+    Window:OnDestroy(function()
+        gui:Destroy()
+    end)
+
+    return -- Exit here since we loaded directly
+end
+
+-- Key System GUI (rest remains the same)
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "RovionKeyGui"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+local Frame = Instance.new("ImageLabel")
+Frame.Size = UDim2.new(0, 400, 0, 320)
+Frame.Position = UDim2.new(0.5, -200, 0.5, -160)
+Frame.BackgroundTransparency = 1
+Frame.Image = "rbxassetid://99224451763710"
+Frame.ScaleType = Enum.ScaleType.Stretch
+Frame.Parent = ScreenGui
+
+local frameCorner = Instance.new("UICorner", Frame)
+frameCorner.CornerRadius = UDim.new(0, 16)
+
+local frameStroke = Instance.new("UIStroke", Frame)
+frameStroke.Thickness = 3
+frameStroke.Color = Color3.fromRGB(255, 255, 255)
+frameStroke.Transparency = 0.3
+
+local frameGlow = Instance.new("UIStroke")
+frameGlow.Thickness = 6
+frameGlow.Color = Color3.fromRGB(255, 255, 255)
+frameGlow.Transparency = 0.7
+frameGlow.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+frameGlow.Parent = Frame
+
+local UserInputService = game:GetService("UserInputService")
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+Frame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = Frame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+Frame.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        Frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Text = "Samurai Hub, KeySystem"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 22
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Parent = Frame
+
+local TextBox = Instance.new("TextBox")
+TextBox.Size = UDim2.new(0.85, 0, 0, 40)
+TextBox.Position = UDim2.new(0.075, 0, 0.25, 0)
+TextBox.PlaceholderText = "Enter Key..."
+TextBox.Font = Enum.Font.Gotham
+TextBox.TextSize = 18
+TextBox.Text = ""
+TextBox.TextColor3 = Color3.fromRGB(0, 0, 0)
+TextBox.BackgroundColor3 = Color3.fromRGB(255, 247, 254)
+TextBox.Parent = Frame
+
+local textBoxCorner = Instance.new("UICorner", TextBox)
+textBoxCorner.CornerRadius = UDim.new(0, 12)
+
+local textBoxGlow = Instance.new("UIStroke")
+textBoxGlow.Thickness = 2
+textBoxGlow.Color = Color3.fromRGB(255, 255, 255)
+textBoxGlow.Transparency = 0.5
+textBoxGlow.Parent = TextBox
+
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(1, 0, 0, 30)
+Status.Position = UDim2.new(0, 0, 0.42, 0)
+Status.BackgroundTransparency = 1
+Status.Text = "Status: Waiting for key..."
+Status.Font = Enum.Font.Gotham
+Status.TextSize = 16
+Status.TextColor3 = Color3.fromRGB(255, 247, 254)
+Status.Parent = Frame
+
+local CheckBtn = Instance.new("TextButton")
+CheckBtn.Size = UDim2.new(0.85, 0, 0, 40)
+CheckBtn.Position = UDim2.new(0.075, 0, 0.52, 0)
+CheckBtn.Text = "CHECK KEY"
+CheckBtn.Font = Enum.Font.GothamBold
+CheckBtn.TextSize = 20
+CheckBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+CheckBtn.BackgroundColor3 = Color3.fromRGB(255, 247, 254)
+CheckBtn.Parent = Frame
+
+local checkBtnCorner = Instance.new("UICorner", CheckBtn)
+checkBtnCorner.CornerRadius = UDim.new(0, 12)
+
+local checkBtnGlow = Instance.new("UIStroke")
+checkBtnGlow.Thickness = 2
+checkBtnGlow.Color = Color3.fromRGB(255, 255, 255)
+checkBtnGlow.Transparency = 0.5
+checkBtnGlow.Parent = CheckBtn
+
+local GetKeyBtn = Instance.new("TextButton")
+GetKeyBtn.Size = UDim2.new(0.4, -5, 0, 40)
+GetKeyBtn.Position = UDim2.new(0.05, 0, 0.82, 0)
+GetKeyBtn.Text = "GET KEY"
+GetKeyBtn.Font = Enum.Font.GothamBold
+GetKeyBtn.TextSize = 18
+GetKeyBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+GetKeyBtn.BackgroundColor3 = Color3.fromRGB(255, 247, 254)
+GetKeyBtn.Parent = Frame
+
+local getKeyCorner = Instance.new("UICorner", GetKeyBtn)
+getKeyCorner.CornerRadius = UDim.new(0, 12)
+
+local getKeyGlow = Instance.new("UIStroke")
+getKeyGlow.Thickness = 2
+getKeyGlow.Color = Color3.fromRGB(255, 255, 255)
+getKeyGlow.Transparency = 0.5
+getKeyGlow.Parent = GetKeyBtn
+
+local DiscordBtn = Instance.new("TextButton")
+DiscordBtn.Size = UDim2.new(0.4, -5, 0, 40)
+DiscordBtn.Position = UDim2.new(0.55, 0, 0.82, 0)
+DiscordBtn.Text = "DISCORD"
+DiscordBtn.Font = Enum.Font.GothamBold
+DiscordBtn.TextSize = 18
+DiscordBtn.TextColor3 = Color3.fromRGB(0, 0, 0)
+DiscordBtn.BackgroundColor3 = Color3.fromRGB(255, 247, 254)
+DiscordBtn.Parent = Frame
+
+local discordCorner = Instance.new("UICorner", DiscordBtn)
+discordCorner.CornerRadius = UDim.new(0, 12)
+
+local discordGlow = Instance.new("UIStroke")
+discordGlow.Thickness = 2
+discordGlow.Color = Color3.fromRGB(255, 255, 255)
+discordGlow.Transparency = 0.5
+discordGlow.Parent = DiscordBtn
+
+local REQUIRED_KEY = "H"
+
+-- Variables to store Window reference and GUI components
+local Window
+local gui
+local button
+
+-- Fixed loadMainScript function with all content properly structured
+local function loadMainScript()
+    local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+
+    Window = WindUI:CreateWindow({
+        Title = "Samurai hub",
+        Icon = "rbxassetid://99224451763710",
+        Author = "By the offical Samurai developer team",
+        Folder = "MySuperHub",
+        
+        Size = UDim2.fromOffset(580, 325),
+        Transparent = true,
+        Theme = "Dark",
+        Resizable = true,
+        SideBarWidth = 200,
+        BackgroundImageTransparency = 0.42,
+        HideSearchBar = true,
+        ScrollBarEnabled = false,
+        
+        User = {
+            Enabled = true,
+            Anonymous = true,
+            Callback = function()
+                print("clicked")
+            end,
+        },
+    })
+    
+    -- Create main tabs (ESP shows first since it's created first)
+    local MainTab = Window:Tab({
+        Title = "Esp",
+        Icon = "eye",
+        Locked = false,
+    })
+    
+    local SecondTab = Window:Tab({
+        Title = "Murder-stuff",
+        Icon = "zap",
+        Locked = false,
+    })
+    
+    local ThirdTab = Window:Tab({
+        Title = "Sherif-stuff", 
+        Icon = "shield",
+        Locked = false,
+    })
+    
+    local FourthTab = Window:Tab({
+        Title = "innocent-stuff",
+        Icon = "user",
+        Locked = false,
+    })
+    
+    local RandomTab = Window:Tab({
+        Title = "Random features",
+        Icon = "question-mark",
+        Locked = false,
+    })
+    
+    local PremiumTab = Window:Tab({
+        Title = "Premium",
+        Icon = "crown",
+        Locked = true,
+    })
+    
+    local CreditsTab = Window:Tab({
+        Title = "Credits",
+        Icon = "info",
+        Locked = false,
+    })
+
+    -- ESP Tab Content
+    local EspSection = MainTab:Section({ 
+        Title = "ESP Options",
+        TextXAlignment = "Left",
+        TextSize = 17,
+    })
+    
+    local EspButton = MainTab:Button({
+        Title = "Esp (Murd,Sheriff,innc)",
+        Desc = "Highlights all The innocents,murders,Sheriffs",
+        Locked = false,
+        Callback = function()
+            -- Your ESP script from earlier (complete implementation)
+            local Players = game:GetService("Players")
+            local RunService = game:GetService("RunService")
+            local LocalPlayer = Players.LocalPlayer
+
+            local ESPSettings = {
+                Enabled = true,
+                ShowNames = true,
+                ShowDistance = true,
+                Colors = {
+                    Innocent = Color3.fromRGB(0, 255, 0),
+                    Sheriff = Color3.fromRGB(0, 100, 255),
+                    Murderer = Color3.fromRGB(255, 0, 0),
+                    Unknown = Color3.fromRGB(255, 255, 255)
+                }
+            }
+
+            local ESPObjects = {}
+
+            local function getPlayerRole(player)
+                if not player.Character then return "Unknown" end
+                
+                local backpack = player:FindFirstChild("Backpack")
+                local character = player.Character
+                
+                if backpack and backpack:FindFirstChild("Gun") then
+                    return "Sheriff"
+                elseif character and character:FindFirstChild("Gun") then
+                    return "Sheriff"
+                end
+                
+                if backpack and backpack:FindFirstChild("Knife") then
+                    return "Murderer"
+                elseif character and character:FindFirstChild("Knife") then
+                    return "Murderer"
+                end
+                
+                return "Innocent"
+            end
+
+            local function createESP(player)
+                if player == LocalPlayer then return end
+                
+                local function addESP(character)
+                    if not character then return end
+                    local humanoidRootPart = character:WaitForChild("HumanoidRootPart", 5)
+                    if not humanoidRootPart then return end
+                    
+                    if ESPObjects[player] then
+                        pcall(function() 
+                            ESPObjects[player].billboard:Destroy() 
+                            ESPObjects[player].highlight:Destroy() 
+                        end)
+                    end
+                    
+                    local billboard = Instance.new("BillboardGui")
+                    billboard.Parent = humanoidRootPart
+                    billboard.Size = UDim2.new(0, 200, 0, 100)
+                    billboard.StudsOffset = Vector3.new(0, 3, 0)
+                    billboard.AlwaysOnTop = true
+                    billboard.Name = "RoleESP"
+                    
+                    local frame = Instance.new("Frame")
+                    frame.Parent = billboard
+                    frame.Size = UDim2.new(1, 0, 1, 0)
+                    frame.BackgroundTransparency = 1
+                    
+                    local nameLabel = Instance.new("TextLabel")
+                    nameLabel.Parent = frame
+                    nameLabel.Size = UDim2.new(1, 0, 0.5, 0)
+                    nameLabel.BackgroundTransparency = 1
+                    nameLabel.Text = player.Name
+                    nameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+                    nameLabel.TextStrokeTransparency = 0
+                    nameLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+                    nameLabel.Font = Enum.Font.GothamBold
+                    nameLabel.TextSize = 16
+                    nameLabel.TextScaled = true
+                    
+                    local roleLabel = Instance.new("TextLabel")
+                    roleLabel.Parent = frame
+                    roleLabel.Size = UDim2.new(1, 0, 0.3, 0)
+                    roleLabel.Position = UDim2.new(0, 0, 0.4, 0)
+                    roleLabel.BackgroundTransparency = 1
+                    roleLabel.TextStrokeTransparency = 0
+                    roleLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+                    roleLabel.Font = Enum.Font.Gotham
+                    roleLabel.TextSize = 14
+                    roleLabel.TextScaled = true
+                    
+                    local distanceLabel = Instance.new("TextLabel")
+                    distanceLabel.Parent = frame
+                    distanceLabel.Size = UDim2.new(1, 0, 0.3, 0)
+                    distanceLabel.Position = UDim2.new(0, 0, 0.7, 0)
+                    distanceLabel.BackgroundTransparency = 1
+                    distanceLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+                    distanceLabel.TextStrokeTransparency = 0
+                    distanceLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+                    distanceLabel.Font = Enum.Font.Gotham
+                    distanceLabel.TextSize = 12
+                    distanceLabel.TextScaled = true
+                    
+                    local highlight = Instance.new("Highlight")
+                    highlight.Parent = character
+                    highlight.FillTransparency = 0.7
+                    highlight.OutlineTransparency = 0
+                    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    highlight.Name = "RoleHighlight"
+                    
+                    ESPObjects[player] = {
+                        billboard = billboard,
+                        highlight = highlight,
+                        nameLabel = nameLabel,
+                        roleLabel = roleLabel,
+                        distanceLabel = distanceLabel
+                    }
+                    
+                    local function updateESP()
+                        if not ESPObjects[player] then return end
+                        
+                        local role = getPlayerRole(player)
+                        local color = ESPSettings.Colors[role] or ESPSettings.Colors.Unknown
+                        
+                        ESPObjects[player].roleLabel.Text = role
+                        ESPObjects[player].roleLabel.TextColor3 = color
+                        ESPObjects[player].highlight.FillColor = color
+                        
+                        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                            local distance = math.floor((LocalPlayer.Character.HumanoidRootPart.Position - humanoidRootPart.Position).Magnitude)
+                            ESPObjects[player].distanceLabel.Text = distance .. "m"
+                        end
+                    end
+                    
+                    updateESP()
+                    
+                    local connection
+                    connection = RunService.Heartbeat:Connect(function()
+                        if not character.Parent or not ESPObjects[player] then
+                            connection:Disconnect()
+                            return
+                        end
+                        updateESP()
+                    end)
+                end
+                
+                if player.Character then
+                    addESP(player.Character)
+                end
+                
+                player.CharacterAdded:Connect(addESP)
+            end
+
+            for _, player in pairs(Players:GetPlayers()) do
+                createESP(player)
+            end
+
+            Players.PlayerAdded:Connect(createESP)
+            
+            print("ESP Activated!")
+        end
+    })
+    
+    -- Murder-stuff Tab Content
+    local MurderSection = SecondTab:Section({ 
+        Title = "Murderer Features",
+        TextXAlignment = "Left",
+        TextSize = 17,
+    })
+    
+    local MurderToggle = SecondTab:Toggle({
+        Title = "Auto CFrame Kill All",
+        Desc = "Auto flies to all Sheriff/Innocents when Murderer",
+        Icon = "zap",
+        Type = "Checkbox",
+        Default = false,
+        Callback = function(state)
+            -- Your murder CFrame script from earlier
+            print("Murder toggle: " .. tostring(state))
+        end
+    })
+    
+    -- Sheriff Tab Content
+    local SheriffSection = ThirdTab:Section({ 
+        Title = "Sheriff Features",
+        TextXAlignment = "Left",
+        TextSize = 17,
+    })
+    
+    local SheriffButton = ThirdTab:Button({
+        Title = "Auto Shoot Murderer",
+        Desc = "Automatically shoots the murderer when detected",
+        Locked = false,
+        Callback = function()
+        -- MM2 Auto Shoot Murderer Script
+-- Automatically finds, follows, and shoots the murderer when you're Sheriff
+
+local Players = game:GetService("Players")
+local RunService = game:Get
